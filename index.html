@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#10130f">
+  <title>DEADWEIGHT — Orpheus-4</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="game-shell">
+    <canvas id="scene" aria-label="First-person view inside the Orpheus-4 deep-sea rig"></canvas>
+    <div class="grain"></div>
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">O<span>4</span></span><div><strong>ORPHEUS-4</strong><small>SUBSEA SALVAGE // NORTH ATLANTIC</small></div></div>
+      <div class="shift"><span class="live-dot"></span><span id="phaseLabel">DIVE LOG 01</span><b id="clock">00:00</b></div>
+    </header>
+    <section class="mission-card" id="missionCard"><span class="eyebrow">CONTRACT 01 <i>•</i> GRAVEYARD SHIFT</span><h1 id="missionTitle">The Descent</h1><p id="missionText">Bring the bell online. Three breakers. Then get below.</p><div class="objective"><span class="objective-icon">◇</span><span id="objectiveText">Restore bell power <b>0 / 3</b></span></div></section>
+    <div class="sector-label" id="sectorLabel"><span>ZONE 00</span><b>DIVING BELL</b></div>
+    <section class="vitals">
+      <div class="vital gauge"><div class="vital-head"><span>DEPTH</span><span class="vital-icon">⌖</span></div><strong id="depth">000</strong><small>FEET <i>·</i> <span id="pressure">AMBIENT</span></small><div class="gauge-track"><i id="depthFill"></i></div></div>
+      <div class="vital oxygen"><div class="vital-head"><span>O₂ RESERVE</span><span class="vital-icon">◷</span></div><strong id="air">04<span>:00</span></strong><small>HELIOX <i>·</i> MIX 18/82</small><div class="gauge-track"><i id="airFill"></i></div></div>
+      <div class="vital integrity"><div class="vital-head"><span>SUIT SEAL</span><span class="vital-icon">⌁</span></div><strong id="seal">100<span>%</span></strong><small id="sealStatus">NOMINAL <i>·</i> NO LEAKS</small><div class="gauge-track"><i id="sealFill"></i></div></div>
+    </section>
+    <div class="tool-rig"><div class="rig-label">CHEST RIG <span>3 SLOTS</span></div><div class="tools"><div class="tool active" data-tool="lamp"><kbd>1</kbd><span class="tool-icon">◉</span><small>FLOOD</small></div><div class="tool" data-tool="welder"><kbd>2</kbd><span class="tool-icon">ϟ</span><small>ARC</small></div><div class="tool" data-tool="wrench"><kbd>3</kbd><span class="tool-icon">⌁</span><small>WRENCH</small></div></div><div class="battery"><span>BATTERY</span><div><i id="batteryFill"></i></div><b id="batteryText">86%</b></div></div>
+    <div class="crosshair" id="crosshair"><i></i><b></b></div>
+    <div class="interaction" id="interaction"><kbd>E</kbd><span id="interactionText">INTERACT</span></div>
+    <div class="subtitle" id="subtitle"><span>VANCE // HARDLINE</span><p>Comms check. You're coming through thin, but I read you.</p></div>
+    <div class="comms"><span class="comms-icon">◖</span><span id="commsText">HARDLINE <b>CONNECTED</b></span><div class="signal"><i></i><i></i><i></i><i></i></div></div>
+    <div class="tether" id="tether"><div class="tether-line"><i></i></div><span>UMBILICAL <b id="tetherStatus">CLIPPED</b></span></div>
+    <div class="prompt" id="prompt"><span class="prompt-key">WASD</span> MOVE <span class="prompt-sep">/</span> <span class="prompt-key">MOUSE</span> LOOK <span class="prompt-sep">/</span> <span class="prompt-key">E</span> INTERACT <span class="prompt-sep">/</span> <span class="prompt-key">F</span> LAMP</div>
+    <div class="event-toast" id="toast"></div>
+    <div class="vignette"></div>
+    <div class="start-screen" id="startScreen"><div class="start-kicker"><span class="live-dot"></span> DEEP ATLANTIC // 920 FT</div><div class="title-lockup"><span class="title-overline">AN INDUSTRIAL SURVIVAL HORROR</span><h2>DEAD<span>WEIGHT</span></h2><div class="title-rule"></div><p>ORPHEUS-4 <i>·</i> NIGHT SALVAGE, 1988</p></div><div class="start-bottom"><button id="startButton">BEGIN DESCENT <span>↗</span></button><div><b>HEADPHONES RECOMMENDED</b><small>5 SHIFTS REMAIN ON CONTRACT</small></div></div><div class="title-coordinate">61° 08′ N<br>04° 17′ W</div></div>
+    <div class="ending hidden" id="ending"><div class="ending-stamp">CONTRACT CLOSED // SHIFT 01</div><h2 id="endingTitle">THE WEIGHT<br>REMAINS.</h2><p id="endingText">The hoist takes your strain. Somewhere behind the steel, something answers your footsteps.</p><button id="restartButton">RUN THE SHIFT AGAIN <span>↻</span></button></div>
+    <div class="pause" id="pause"><div><span>SHIFT PAUSED</span><p>Press <kbd>ESC</kbd> to return to the dark.</p></div></div>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
