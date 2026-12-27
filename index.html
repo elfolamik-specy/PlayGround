@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#05090a">
+  <meta name="description" content="DEADWEIGHT — a first-person industrial survival descent to the decommissioned Orpheus-4 manifold, 920 feet beneath the North Atlantic.">
+  <title>DEADWEIGHT — Orpheus-4</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23070c0d'/%3E%3Ccircle cx='32' cy='32' r='21' fill='none' stroke='%23f2b24b' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='9' fill='%23f2b24b'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./css/style.css">
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three/three.module.min.js" } }
+  </script>
+</head>
+<body>
+<div id="app">
+  <canvas id="gl" aria-label="DEADWEIGHT game viewport"></canvas>
+
+  <!-- In-helmet optical effects -->
+  <div id="visor-fx" aria-hidden="true">
+    <div id="lens-dirt"></div>
+    <div id="underwater-tint"></div>
+    <div id="heat-haze"></div>
+    <div id="leak-layer">
+      <div class="bubble-stream bs1"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="bubble-stream bs2"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="bubble-stream bs3"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="frost-jet fj1"></div>
+      <div class="frost-jet fj2"></div>
+      <svg class="visor-crack" viewBox="0 0 1440 900" preserveAspectRatio="none">
+        <path d="M1090 0 L1062 118 L1098 176 L1040 246 L1066 304 L982 376 M1062 118 L968 98 L912 142 M1098 176 L1168 206 L1204 264 M1040 246 L1100 292 L1118 352 M982 376 L930 410 M1066 304 L1030 340"/>
+        <path d="M0 620 L84 588 L142 604 L212 548 L286 580 L352 554 M84 588 L64 528 M142 604 L182 660 M212 548 L198 492 M286 580 L318 638" opacity=".5"/>
+      </svg>
+    </div>
+    <div id="damage-flash"></div>
+    <div id="weld-flash"></div>
+    <div id="speed-fx"></div>
+    <div id="helmet-frame"></div>
+    <div id="vignette"></div>
+    <div id="grain"></div>
+    <div id="scanlines"></div>
+  </div>
+
+  <!-- Diegetic suit instrumentation. No conventional HUD. -->
+  <div id="hud" class="hidden" aria-live="off">
+    <div id="objective-card">
+      <div class="oc-head"><span id="objective-shift">SHIFT 01</span><span id="objective-count">1 / 9</span></div>
+      <div class="oc-title" id="objective-title">THE DESCENT</div>
+      <div class="oc-current"><i class="oc-diamond"></i><span id="objective-text">Reset the bell's three brass breakers</span></div>
+      <div class="oc-prev" id="objective-prev"></div>
+    </div>
+
+    <div id="tether-indicator" class="hidden">
+      <svg viewBox="0 0 86 28" aria-hidden="true">
+        <path id="tether-line" d="M2 20 C 18 4, 30 26, 44 13 S 68 6, 84 15" fill="none" stroke="currentColor" stroke-width="2"/>
+        <circle cx="2" cy="20" r="3" fill="currentColor"/><rect x="79" y="10" width="7" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/>
+      </svg>
+      <div><small>UMBILICAL</small><b id="tether-state">SLACK</b></div>
+    </div>
+
+    <div id="wrist-left" class="wrist">
+      <div class="gauge-wrap">
+        <svg class="psi-gauge" viewBox="0 0 140 140" aria-hidden="true">
+          <defs>
+            <radialGradient id="dialBg" cx="50%" cy="42%" r="65%">
+              <stop offset="0%" stop-color="#efe4c8"/><stop offset="72%" stop-color="#c8bb9d"/><stop offset="100%" stop-color="#6f6652"/>
+            </radialGradient>
+          </defs>
+          <circle cx="70" cy="70" r="65" fill="#26251f" stroke="#94794d" stroke-width="5"/>
+          <circle cx="70" cy="70" r="56" fill="url(#dialBg)" stroke="#141410" stroke-width="2"/>
+          <g id="gauge-ticks" stroke="#26211a" stroke-width="2"></g>
+          <g id="gauge-numbers" fill="#26211a" font-family="Barlow Condensed, sans-serif" font-size="11" font-weight="700" text-anchor="middle"></g>
+          <path d="M70 22 A48 48 0 0 1 116 82" fill="none" stroke="#b23c25" stroke-width="5"/>
+          <text x="70" y="42" text-anchor="middle" font-family="Barlow Condensed" font-size="11" font-weight="700" fill="#2d271c" letter-spacing="1">DEPTH / FT</text>
+          <text x="70" y="99" text-anchor="middle" font-family="Barlow Condensed" font-size="8" font-weight="700" fill="#5a503e" letter-spacing="1.2">AMBIENT PSI</text>
+          <g id="gauge-needle">
+            <path d="M70 70 L72.6 76 L67.4 76 Z" fill="#1b1712"/>
+            <path d="M70 73 L72 73 L70.8 24 L69.2 24 Z" fill="#8f2c1c"/>
+            <circle cx="70" cy="70" r="5.5" fill="#2a241c" stroke="#9b8356" stroke-width="2"/>
+          </g>
+          <circle cx="70" cy="70" r="61" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="1"/>
+        </svg>
+        <div class="depth-readout"><span id="depth-read">920</span><small>FT</small></div>
+      </div>
+      <div class="wrist-caption">L. WRIST <span id="psi-read">422 PSI</span></div>
+      <div class="wrist-sub"><span id="lamp-read">LAMP 100%</span><i class="mini-bar"><em id="lamp-bar-fill"></em></i></div>
+    </div>
+
+    <div id="wrist-right" class="wrist">
+      <div class="o2-head"><span>REBREATHER RESERVE</span><span id="gas-read">HELIOX 80/20</span></div>
+      <div id="o2-read">10:00</div>
+      <div class="o2-bar"><i id="o2-bar-fill"></i></div>
+      <div class="wrist-caption">R. WRIST <span id="o2-mode">NOMINAL</span></div>
+      <div class="wrist-sub"><span id="breath-read">BREATHING</span><span id="integrity-read">SEAL OK</span></div>
+    </div>
+
+    <div id="chest-rig" aria-hidden="true">
+      <div class="rig-title">CHEST RIG <span>1 — 2 — 3 / WHEEL</span></div>
+      <div class="rig-slots">
+        <div class="rig-slot" data-tool="lamp">
+          <span class="rig-key">1</span>
+          <svg viewBox="0 0 64 40"><path d="M8 14h26v12H8zM34 11l20-6v30l-20-6z" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="57" cy="20" r="3" fill="currentColor"/><path d="M12 26v7M26 26v7" stroke="currentColor" stroke-width="2.5"/></svg>
+          <b>HALOGEN LAMP</b><i class="rig-bar"><em id="rig-lamp-fill"></em></i>
+        </div>
+        <div class="rig-slot" data-tool="welder">
+          <span class="rig-key">2</span>
+          <svg viewBox="0 0 64 40"><rect x="8" y="10" width="30" height="22" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M38 21h10l8-5v8l-8 5H38M18 14v4M26 14v4" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M56 18l4-3M56 24l5 2" stroke="currentColor" stroke-width="2"/></svg>
+          <b>ARC WELDER</b><i class="rig-bar"><em id="rig-welder-fill"></em></i>
+        </div>
+        <div class="rig-slot" data-tool="prybar">
+          <span class="rig-key">3</span>
+          <svg viewBox="0 0 64 40"><path d="M12 34L44 8c4-3 9 0 10 4l-4 2c-1-2-3-3-5-2L18 36z" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M8 31l7 6" stroke="currentColor" stroke-width="4"/></svg>
+          <b>PRYBAR</b><i class="rig-bar"><em class="full"></em></i>
+        </div>
+      </div>
+    </div>
+
+    <div id="breath-indicator" class="hidden"><i></i><span>BREATH HELD</span><b id="breath-timer">8.0</b></div>
+    <div id="status-pill" class="hidden"><span id="status-pill-text"></span></div>
+
+    <div id="prompt" class="hidden">
+      <span id="prompt-key">E</span><span id="prompt-text"></span>
+      <div id="prompt-progress"><i id="prompt-progress-fill"></i></div>
+    </div>
+    <div id="tool-hint" class="hidden"></div>
+
+    <div id="subtitles" class="hidden">
+      <div id="subtitle-speaker">VANCE</div>
+      <div id="subtitle-text"></div>
+    </div>
+
+    <div id="grab-warning" class="hidden">
+      <div class="gw-top">FACE PLATE BREACH IN PROGRESS</div>
+      <div class="gw-title">IT HAS YOUR HELMET</div>
+      <div class="gw-options"><span><kbd>LMB</kbd> JAM ARC WELDER <em>(equip with 2)</em></span><span><kbd>Q</kbd> OXYGEN PURGE <em>(−18% O₂)</em></span></div>
+      <div class="gw-timer"><i id="grab-timer-fill"></i></div>
+    </div>
+
+    <div id="critical-warning" class="hidden"></div>
+    <div id="crosshair"><i></i></div>
+  </div>
+
+  <!-- MAIN MENU -->
+  <section id="menu" class="screen">
+    <div class="menu-gradient"></div>
+    <header class="menu-top">
+      <div class="brand"><i class="brand-glyph"></i> ORPHEUS-4 <span>// SUBSEA MANIFOLD // DECOMMISSIONED 1988</span></div>
+      <div class="menu-status"><i></i> BELL 03 · LOCKED AT 920 FT</div>
+    </header>
+    <main class="menu-main">
+      <div class="kicker"><span></span> AN INDUSTRIAL SURVIVAL DESCENT</div>
+      <h1 class="logo" aria-label="DEADWEIGHT"><span class="logo-dead">DEAD</span><span class="logo-weight">WEIGHT</span></h1>
+      <div class="logo-rule"><i></i><span>NORTH ATLANTIC — 920 FEET DOWN</span></div>
+      <p class="tagline">No weapons. No rescue. <em>Only pressure.</em></p>
+      <nav class="menu-nav" aria-label="Main menu">
+        <button id="btn-start" class="menu-btn primary" type="button">
+          <span class="mb-num">01</span><span class="mb-copy"><b>BEGIN DESCENT</b><small>SHIFT 01 — THE DESCENT</small></span><span class="mb-arrow">→</span>
+        </button>
+        <button id="btn-shifts" class="menu-btn" type="button">
+          <span class="mb-num">02</span><span class="mb-copy"><b>SHIFT SELECT</b><small>FIVE SALVAGE CONTRACTS</small></span><span class="mb-arrow">→</span>
+        </button>
+        <button id="btn-manual" class="menu-btn" type="button">
+          <span class="mb-num">03</span><span class="mb-copy"><b>FIELD MANUAL</b><small>SUIT CONTROLS &amp; THE BENT</small></span><span class="mb-arrow">→</span>
+        </button>
+        <button id="btn-settings" class="menu-btn" type="button">
+          <span class="mb-num">04</span><span class="mb-copy"><b>INSTRUMENTS</b><small>AUDIO / LOOK / ACCESSIBILITY</small></span><span class="mb-arrow">→</span>
+        </button>
+      </nav>
+      <div class="menu-quick">
+        <span><kbd>WASD</kbd> MOVE</span><span><kbd>MOUSE</kbd> LOOK</span><span><kbd>E</kbd> INTERACT</span><span><kbd>1 2 3</kbd> TOOLS</span><span><kbd>F</kbd> LAMP</span>
+      </div>
+    </main>
+    <footer class="menu-foot">
+      <span>DIVE LOG <b id="menu-progress">0 / 5 SHIFTS COMPLETED</b></span>
+      <span class="foot-warn">CONTAINS FLASHING LIGHTS · PRESSURE · ISOLATION</span>
+      <span>BUILD 1.0 · HEADPHONES RECOMMENDED</span>
+    </footer>
+  </section>
+
+  <!-- Generic overlay panels: briefings, manual, settings, debriefs -->
+  <section id="panel" class="screen hidden" aria-modal="true" role="dialog">
+    <div class="panel-shell">
+      <button id="panel-close" class="panel-close" type="button" aria-label="Close panel">CLOSE ×</button>
+      <div id="panel-content"></div>
+    </div>
+  </section>
+
+  <!-- Title card after first contact -->
+  <div id="titlecard" class="overlay hidden">
+    <div class="tc-noise"></div>
+    <div class="tc-top">PRESSURE SHIFT DETECTED // ALL BULKHEADS SEALED</div>
+    <div class="tc-logo">DEADWEIGHT</div>
+    <div class="tc-bottom"><span>SHIFT 01 COMPLETE</span><span>COMMS: <b>STATIC</b></span></div>
+  </div>
+
+  <!-- Decompression mini-game -->
+  <div id="decomp" class="overlay hidden">
+    <div class="decomp-shell">
+      <div class="dc-kicker">BELL 03 // DECOMPRESSION CYCLE</div>
+      <h2 class="dc-title">HOLD THE MIX</h2>
+      <p class="dc-brief">Bleed the chamber slowly. Hold <kbd>SPACE</kbd> or <kbd>LMB</kbd> to open the supply valve, release to vent. Keep the needle inside the amber band until the stage stabilizes.</p>
+      <div class="dc-body">
+        <div class="dc-gauge-wrap">
+          <svg id="dc-gauge" viewBox="0 0 360 230" aria-hidden="true">
+            <path d="M46 190 A145 145 0 0 1 314 190" fill="none" stroke="#1c2a2b" stroke-width="26" stroke-linecap="butt"/>
+            <g id="dc-zones"></g>
+            <g id="dc-ticks"></g>
+            <g id="dc-needle"><path d="M178 190 L182 190 L181 54 L179 54 Z" fill="#f2b24b"/><circle cx="180" cy="190" r="11" fill="#f2b24b" stroke="#0a1112" stroke-width="4"/></g>
+            <text x="180" y="146" text-anchor="middle" font-family="Barlow Condensed" font-size="20" font-weight="700" fill="#d8c9a7" letter-spacing="3">CHAMBER PRESSURE</text>
+            <text id="dc-pressure-read" x="180" y="178" text-anchor="middle" font-family="Share Tech Mono" font-size="21" fill="#f2b24b">0.80 ATM</text>
+          </svg>
+        </div>
+        <div class="dc-side">
+          <div class="dc-stage" id="dc-stage">STAGE 1 / 3</div>
+          <div class="dc-target" id="dc-target">TARGET BAND 0.72 — 0.92 ATM</div>
+          <div class="dc-hold-label">STABILIZING <b id="dc-hold-pct">0%</b></div>
+          <div class="dc-hold-bar"><i id="dc-hold-fill"></i></div>
+          <div class="dc-contact" id="dc-contact"><i></i> OUTER VIEWPORT: HOLDING</div>
+          <div class="dc-steps" id="dc-steps"></div>
+        </div>
+      </div>
+      <div class="dc-controls">
+        <span><kbd>HOLD SPACE</kbd> / <kbd>HOLD MOUSE</kbd> OPEN SUPPLY</span><span>RELEASE TO VENT</span><span id="dc-hint">MANUAL VALVE B-2</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pause -->
+  <div id="pause" class="overlay hidden">
+    <div class="pause-shell">
+      <div class="dc-kicker">DIVE SUSPENDED</div>
+      <h2 class="pause-title">HOLDING AT 920</h2>
+      <p class="pause-sub" id="pause-sub">The rig waits. It is very patient.</p>
+      <div class="pause-buttons">
+        <button id="btn-resume" class="btn btn-primary" type="button">RESUME DIVE <kbd>ESC</kbd></button>
+        <button id="btn-pause-restart" class="btn" type="button">RESTART SHIFT</button>
+        <button id="btn-pause-manual" class="btn" type="button">FIELD MANUAL</button>
+        <button id="btn-pause-quit" class="btn btn-ghost" type="button">ABANDON TO TITLE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Death -->
+  <div id="death" class="overlay hidden">
+    <div class="death-shell">
+      <div class="dc-kicker danger">TELEMETRY LOST // HARD-LINE OPEN</div>
+      <h2 class="death-title">SIGNAL LOST</h2>
+      <p class="death-cause" id="death-cause">Your seals gave out at 920 feet.</p>
+      <div class="death-stats" id="death-stats"></div>
+      <div class="pause-buttons">
+        <button id="btn-retry" class="btn btn-primary" type="button">RETRY SHIFT</button>
+        <button id="btn-death-title" class="btn btn-ghost" type="button">RETURN TO TITLE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ending -->
+  <div id="ending" class="overlay hidden">
+    <div class="ending-shell">
+      <div class="dc-kicker" id="ending-kicker">FINAL SHIFT COMPLETE</div>
+      <h2 class="ending-title" id="ending-title">THE LAST VALVE</h2>
+      <div class="ending-body" id="ending-body"></div>
+      <div class="ending-stats" id="ending-stats"></div>
+      <div class="pause-buttons">
+        <button id="btn-ending-title" class="btn btn-primary" type="button">RETURN TO TITLE</button>
+        <button id="btn-ending-replay" class="btn" type="button">DIVE SHIFT 05 AGAIN</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="fade"><div id="fade-text"></div><div id="mist"></div></div>
+  <div id="rotate-hint"><b>DEADWEIGHT</b><span>Best experienced on desktop with headphones, mouse and keyboard.</span></div>
+</div>
+<noscript>DEADWEIGHT requires JavaScript and WebGL.</noscript>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
